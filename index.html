@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>a thing i built for you 🩷</title>
+<style>
+  :root{
+    --pink:#ffd1e3; --pink2:#ffb6cf; --lav:#e3d4ff; --mint:#c9f5e3;
+    --cream:#fff6fb; --ink:#6b4a63; --accent:#ff7eb3; --accent2:#e85f97;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;overflow:hidden;}
+  body{
+    font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:linear-gradient(160deg,var(--pink) 0%,var(--lav) 50%,var(--mint) 100%);
+    background-attachment:fixed;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    -webkit-user-select:none;user-select:none;
+  }
+  #hearts{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;}
+  .float-heart{position:absolute;bottom:-12vh;opacity:0;animation:rise linear infinite;will-change:transform,opacity;}
+  @keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0;}10%{opacity:.8;}90%{opacity:.8;}100%{transform:translateY(-122vh) rotate(40deg);opacity:0;}}
+
+  .screen{position:relative;z-index:1;width:min(92vw,560px);padding:24px 18px 30px;display:none;flex-direction:column;align-items:center;gap:16px;}
+  .screen.active{display:flex;animation:pop .45s cubic-bezier(.18,.89,.32,1.28);}
+  @keyframes pop{0%{transform:scale(.82);opacity:0;}100%{transform:scale(1);opacity:1;}}
+
+  .panel{background:var(--cream);border-radius:28px;padding:26px 22px 30px;box-shadow:0 14px 40px rgba(160,90,140,.25);width:100%;}
+  h1{margin:0 0 4px;font-size:clamp(25px,7vw,38px);line-height:1.15;color:var(--accent);text-shadow:0 2px 0 #fff;}
+  p.sub{margin:0;font-size:clamp(15px,4.2vw,19px);line-height:1.5;}
+  .big{font-size:clamp(52px,15vw,86px);line-height:1;}
+  .wiggle{animation:wiggle 1.4s ease-in-out infinite;}
+  @keyframes wiggle{0%,100%{transform:rotate(-3deg);}50%{transform:rotate(3deg);}}
+
+  button{
+    font-family:inherit;cursor:pointer;border:none;border-radius:999px;
+    font-size:clamp(16px,4.5vw,20px);font-weight:bold;color:#fff;background:var(--accent);
+    padding:14px 30px;box-shadow:0 8px 0 var(--accent2),0 12px 22px rgba(232,95,151,.4);
+    transition:transform .08s ease,box-shadow .08s ease;touch-action:manipulation;
+  }
+  button:active{transform:translateY(4px);box-shadow:0 4px 0 var(--accent2),0 6px 12px rgba(232,95,151,.4);}
+  button.soft{background:var(--lav);color:var(--ink);box-shadow:0 8px 0 #c4a9f0;}
+  button.soft:active{box-shadow:0 4px 0 #c4a9f0;}
+
+  /* boot screen */
+  #boot{font-size:clamp(15px,4.3vw,18px);text-align:left;}
+  #boot .line{opacity:0;margin:6px 0;transform:translateY(6px);transition:all .35s ease;}
+  #boot .line.in{opacity:1;transform:none;}
+  #boot .blink{animation:blink 1s step-end infinite;}
+  @keyframes blink{50%{opacity:0;}}
+
+  /* game grid */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;}
+  .tile{aspect-ratio:1/1;border-radius:20px;background:linear-gradient(145deg,var(--pink),var(--pink2));
+    box-shadow:inset 0 -6px 0 rgba(0,0,0,.06),0 6px 14px rgba(180,100,150,.25);
+    display:flex;align-items:center;justify-content:center;font-size:clamp(26px,8.5vw,44px);
+    cursor:pointer;transition:transform .12s ease;color:#fff;position:relative;}
+  .tile:active{transform:scale(.94);}
+  .tile.revealed{background:var(--cream);cursor:default;animation:flip .35s ease;}
+  .tile.found{background:radial-gradient(circle at 50% 40%,#fff,var(--pink) 70%);animation:foundPop .6s cubic-bezier(.18,.89,.32,1.28);}
+  @keyframes flip{0%{transform:rotateY(90deg);}100%{transform:rotateY(0);}}
+  @keyframes foundPop{0%{transform:scale(.6);}60%{transform:scale(1.25);}100%{transform:scale(1);}}
+  .hint{min-height:26px;margin:14px 0 0;font-size:clamp(15px,4.2vw,18px);font-weight:bold;}
+
+  /* question screen */
+  #q-question{font-size:clamp(23px,6.6vw,36px);}
+  .btn-row{display:flex;gap:20px;justify-content:center;align-items:center;margin-top:18px;flex-wrap:wrap;}
+  #yesBtn{transition:transform .12s ease;}
+  #noBtn{background:var(--lav);color:var(--ink);box-shadow:0 8px 0 #c4a9f0;transition:transform .1s ease;}
+  #noBtn.loose{position:fixed;z-index:50;margin:0;}
+
+  /* date ticket */
+  .ticket{background:#fff;border:3px dashed var(--accent);border-radius:18px;padding:18px 16px;margin-top:8px;text-align:left;font-size:clamp(14px,3.9vw,16px);line-height:1.55;}
+  .ticket .tt{font-weight:bold;color:var(--accent);font-size:clamp(17px,5vw,21px);text-align:center;margin-bottom:8px;letter-spacing:1px;}
+  .ticket .row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dotted #f0c9dd;padding:5px 0;}
+  .ticket .row span:last-child{font-weight:bold;text-align:right;}
+  .ticket .fine{margin-top:10px;font-size:clamp(12px,3.4vw,14px);opacity:.8;text-align:center;}
+
+  .confetti{position:fixed;top:-40px;pointer-events:none;z-index:40;animation:fall linear forwards;}
+  @keyframes fall{0%{transform:translateY(0) rotate(0);opacity:1;}100%{transform:translateY(112vh) rotate(360deg);opacity:0;}}
+</style>
+</head>
+<body>
+<div id="hearts" aria-hidden="true"></div>
+
+<!-- boot -->
+<section class="screen active" id="screen-boot">
+  <div class="panel" id="boot">
+    <div class="line" data-i="0">&gt; initializing maximum charm…</div>
+    <div class="line" data-i="1">&gt; locating <b id="bootName">your</b> heart… found it 💘</div>
+    <div class="line" data-i="2">&gt; (turns out it's mine. weird.)</div>
+    <div class="line" data-i="3">&gt; loading dangerous levels of cute…</div>
+    <div class="line" data-i="4">&gt; ready. <span class="blink">▍</span></div>
+  </div>
+</section>
+
+<!-- intro -->
+<section class="screen" id="screen-intro">
+  <div class="panel">
+    <div class="big wiggle">🩷</div>
+    <h1 id="introTitle">hey you 🩷</h1>
+    <p class="sub">i built you a tiny dumb game.<br>find where i hid my heart and i'll ask you something 👀</p>
+    <br>
+    <button id="startBtn">fine, i'll play 🙄💕</button>
+  </div>
+</section>
+
+<!-- game -->
+<section class="screen" id="screen-game">
+  <div class="panel">
+    <h1>find my heart 💖</h1>
+    <p class="sub">i hid it in one of these. good luck.</p>
+    <div class="grid" id="grid"></div>
+    <p class="hint" id="hint">&nbsp;</p>
+  </div>
+</section>
+
+<!-- question -->
+<section class="screen" id="screen-question">
+  <div class="panel">
+    <div class="big wiggle">🥺</div>
+    <h1 id="q-question">will you go on a date with me?</h1>
+    <div class="btn-row">
+      <button id="yesBtn">yes 💕</button>
+      <button id="noBtn" class="soft">no</button>
+    </div>
+  </div>
+</section>
+
+<!-- yay / ticket -->
+<section class="screen" id="screen-yay">
+  <div class="panel">
+    <div class="big wiggle">🎉</div>
+    <h1>knew it. 💖</h1>
+    <div class="ticket">
+      <div class="tt">★ DATE CONFIRMED ★</div>
+      <div class="row"><span>guest of honor</span><span id="ticketName">you</span></div>
+      <div class="row"><span>host</span><span>your husband (handsome)</span></div>
+      <div class="row"><span>dress code</span><span>you'll look great regardless</span></div>
+      <div class="row"><span>snacks</span><span>guaranteed 🍿</span></div>
+      <div class="row"><span>vibes</span><span>immaculate</span></div>
+      <div class="fine">cancellation policy: none. you're stuck with me 💍💕</div>
+    </div>
+    <br>
+    <button id="againBtn" class="soft">replay 🔁</button>
+  </div>
+</section>
+
+<script>
+  /* ===== edit these ===== */
+  const HER_NAME     = "🅱️";                              // blank = generic
+  const THE_QUESTION = "will you go on a date with me?";
+  const GRID_SIZE    = 9;
+  /* ====================== */
+
+  document.getElementById("bootName").textContent   = HER_NAME || "your";
+  document.getElementById("introTitle").textContent = HER_NAME ? ("hey " + HER_NAME + " 🩷") : "hey you 🩷";
+  document.getElementById("q-question").textContent = HER_NAME ? (HER_NAME + ", " + THE_QUESTION) : THE_QUESTION;
+  document.getElementById("ticketName").textContent = HER_NAME || "you";
+
+  function show(id){
+    document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+
+  /* floating hearts */
+  (function(){
+    const layer=document.getElementById("hearts");
+    const e=["💗","💕","🩷","💖","💓"];
+    for(let i=0;i<16;i++){
+      const h=document.createElement("span");
+      h.className="float-heart";h.textContent=e[Math.floor(Math.random()*e.length)];
+      h.style.left=Math.random()*100+"vw";
+      h.style.animationDuration=(7+Math.random()*8)+"s";
+      h.style.animationDelay=(-Math.random()*12)+"s";
+      h.style.fontSize=(16+Math.random()*24)+"px";
+      layer.appendChild(h);
+    }
+  })();
+
+  /* boot sequence -> intro */
+  (function(){
+    const lines=[...document.querySelectorAll("#boot .line")];
+    lines.forEach((l,i)=>setTimeout(()=>l.classList.add("in"),350+i*520));
+    setTimeout(()=>show("screen-intro"),350+lines.length*520+700);
+  })();
+
+  document.getElementById("startBtn").addEventListener("click",()=>{buildGrid();show("screen-game");});
+
+  /* game: find the hidden heart */
+  const misses=["nope 🙅","cold. ❄️","colder. impressively so","not even close 😅","warmer? no.","ok it's literally one of these 👀"];
+  const decoys=["🙈","🌷","🍓","🐰","⭐","🌸","🦋","🐸","🍩"];
+  let missIdx=0;
+  function buildGrid(){
+    const grid=document.getElementById("grid"), hint=document.getElementById("hint");
+    grid.innerHTML="";hint.innerHTML="&nbsp;";missIdx=0;
+    const heartPos=Math.floor(Math.random()*GRID_SIZE);
+    let solved=false;
+    for(let i=0;i<GRID_SIZE;i++){
+      const t=document.createElement("div");
+      t.className="tile";t.textContent="?";
+      t.addEventListener("click",()=>{
+        if(solved||t.classList.contains("revealed")||t.classList.contains("found"))return;
+        if(i===heartPos){
+          solved=true;t.classList.add("found");t.textContent="💖";
+          hint.textContent="found it 🥹💖";burstConfetti(14);
+          setTimeout(()=>show("screen-question"),1100);
+        }else{
+          t.classList.add("revealed");t.textContent=decoys[i%decoys.length];
+          hint.textContent=misses[missIdx%misses.length];missIdx++;
+        }
+      });
+      grid.appendChild(t);
+    }
+  }
+
+  /* question: dodging + bargaining No */
+  const noBtn=document.getElementById("noBtn"), yesBtn=document.getElementById("yesBtn");
+  const noLabels=["no","no?","you sure?","think about it","i'll buy snacks","i'll do dishes for a week","ok now you're just being mean","please 🥺","😭","🫠"];
+  let dodge=0;
+  function runAway(){
+    dodge++;
+    noBtn.classList.add("loose");
+    const bw=noBtn.offsetWidth, bh=noBtn.offsetHeight, pad=12;
+    const maxX=Math.max(pad,window.innerWidth-bw-pad);
+    const maxY=Math.max(pad,window.innerHeight-bh-pad);
+    noBtn.style.left=(pad+Math.random()*(maxX-pad))+"px";
+    noBtn.style.top =(pad+Math.random()*(maxY-pad))+"px";
+    const noScale=Math.max(0.4,1-dodge*0.08);
+    noBtn.style.transform="scale("+noScale+")";
+    noBtn.textContent=noLabels[Math.min(dodge,noLabels.length-1)];
+    yesBtn.style.transform="scale("+Math.min(1.9,1+dodge*0.13)+")";
+  }
+  ["pointerenter","pointerdown","mouseover","touchstart","click","focus"].forEach(ev=>
+    noBtn.addEventListener(ev,e=>{e.preventDefault();runAway();},{passive:false}));
+  yesBtn.addEventListener("click",()=>{burstConfetti(70);show("screen-yay");});
+
+  /* confetti */
+  function burstConfetti(n){
+    const e=["💖","💕","🎉","✨","🌸","💗","🩷","💞","🅱️"];
+    for(let i=0;i<n;i++){
+      const c=document.createElement("span");
+      c.className="confetti";c.textContent=e[Math.floor(Math.random()*e.length)];
+      c.style.left=Math.random()*100+"vw";
+      c.style.fontSize=(18+Math.random()*26)+"px";
+      c.style.animationDuration=(2.2+Math.random()*2.2)+"s";
+      c.style.animationDelay=(Math.random()*0.4)+"s";
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),5200);
+    }
+  }
+
+  /* replay */
+  document.getElementById("againBtn").addEventListener("click",()=>{
+    dodge=0;noBtn.classList.remove("loose");noBtn.style="";noBtn.textContent="no";
+    yesBtn.style.transform="";show("screen-intro");
+  });
+  window.addEventListener("resize",()=>{if(noBtn.classList.contains("loose"))runAway();});
+</script>
+</body>
+</html>
